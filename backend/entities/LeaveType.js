@@ -22,6 +22,12 @@ const LeaveType = new EntitySchema({
       type: Number,
       default: 1,
     },
+    deletedAt: {
+      name: "deleted_at",
+      type: "timestamp",
+      nullable: true,
+      deleteDate: true, 
+    }
   },
   relations: {
     leaveRequests: {
@@ -33,11 +39,13 @@ const LeaveType = new EntitySchema({
       type: "one-to-many",
       target: "LeaveBalance",
       inverseSide: "leaveType",
+      onDelete: "CASCADE",
     },
     leavePolicies: {
       type: "one-to-many",
       target: "LeavePolicy",
       inverseSide: "leaveType",
+      onDelete: "CASCADE",
     }
   },
 });
