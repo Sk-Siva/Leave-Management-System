@@ -26,14 +26,18 @@ const AppDataSource = new DataSource({
 });
 
 // Initialize the database connection
-const initializeDatabase = async () => {
-  try {
-    await AppDataSource.initialize();
-    console.log('Database connection successfully established');
-  } catch (error) {
-    console.error('Error during database initialization:', error);
-    process.exit(1);
+const initializeDatabase = async (retries = 30, delayMs = 5000) => {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await AppDataSource.initialize();
+      console.log('Database connection successfully established');
+      return;
+    } catch (error) {
+      console.error(`Database attempt ${attempt}/${retries} failed:`, error.code || error.message);
+      if (attempt < retries) await new Promise((r) => setTimeout(r, delayMs));
+    }
   }
+  process.exit(1);
 };
 
 module.exports = { AppDataSource, initializeDatabase };
